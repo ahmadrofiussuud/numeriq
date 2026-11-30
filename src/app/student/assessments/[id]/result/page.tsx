@@ -1,7 +1,7 @@
 import {cookies} from "next/headers";
 import {redirect} from "next/navigation";
 import Link from "next/link";
-import {actor,rpc} from "../../../../server/supabase";
+import {actor,rpc} from "../../../../../server/supabase";
 export default async function Result({params}:{params:Promise<{id:string}>}){
  const user=await actor();if(!user)redirect("/login");
  const {id}=await params;const token=(await cookies()).get("numeriq_child")?.value;
