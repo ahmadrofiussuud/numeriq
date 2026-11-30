@@ -1,0 +1,14 @@
+@media (max-width: 700px) {
+  .workspace aside .signout-form {
+    display: block;
+    position: absolute;
+    right: 20px;
+    top: 16px;
+  }
+
+  .workspace aside .signout-form button {
+    font-size: 11px;
+    min-height: 36px;
+    padding: 6px 0;
+  }
+}
