@@ -2,6 +2,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, actor, rpc } from "../server/supabase";
+import { isUuid } from "../domain/assessment";
 async function checkOrigin() {
  const origin=(await headers()).get("origin");
  if(origin!==(process.env.APP_ORIGIN||"http://127.0.0.1:3000")) throw new Error("Origin tidak diizinkan.");
@@ -65,5 +66,24 @@ export async function endChild(form:FormData) {
  jar.delete("numeriq_child");jar.delete("numeriq_child_lock");
  jar.set("numeriq_access",verified.access_token,{httpOnly:true,sameSite:"strict",secure:false,path:"/",maxAge:3600});
  redirect("/"+current.role);
+}
+export async function assignAssessment(form: FormData) {
+ await checkOrigin();
+ await requireAdultMode();
+ const current = await actor();
+ if (!current || current.role !== "teacher") redirect("/forbidden");
+ const student = String(form.get("student"));
+ const key = String(form.get("assignmentKey"));
+ const set = String(form.get("set") || "numeracy-demo");
+ if (!isUuid(student) || !isUuid(key) || !["numeracy-demo", "pattern-demo"].includes(set)) {
+  redirect("/teacher/assessments?error=1");
+ }
+ let assigned: string;
+ try {
+  assigned = await rpc("assign_assessment", current.token, { p_student: student, p_set: set, p_version: 1, p_key: key });
+ } catch {
+  return redirect("/teacher/assessments?error=1");
+ }
+ redirect("/teacher/assessments?assigned=" + encodeURIComponent(assigned));
 }
 
