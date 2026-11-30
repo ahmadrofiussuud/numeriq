@@ -1,4 +1,5 @@
 "use client";
+import "./demo.css";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 type Role="parent"|"student"|"school";
